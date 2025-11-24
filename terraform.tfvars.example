@@ -1,0 +1,4 @@
+# Copy to environments/dev/terraform.tfvars and edit values
+region = "ap-south-1"
+project_name = "full-devops"
+db_password = "ChangeMe123!"

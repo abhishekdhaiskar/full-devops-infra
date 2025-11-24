@@ -1,0 +1,4 @@
+Resume bullets:
+- Built modular Terraform infrastructure for AWS (VPC, EKS, RDS, ECR, IAM) using reusable modules and environment-specific workspaces.
+- Implemented GitHub Actions pipeline to build Docker images and deploy to EKS via kubectl.
+- Secured database in private subnets and used IAM roles for least privilege to EKS worker nodes.

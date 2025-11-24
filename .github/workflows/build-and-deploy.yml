@@ -1,0 +1,31 @@
+name: Build and Deploy to EKS
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+      - name: Build, tag, and push image
+        run: |
+          IMAGE_NAME=${{ secrets.ECR_REPO_NAME }}
+          TAG=latest
+          docker build -t $IMAGE_NAME:$TAG -f Dockerfile .
+          docker tag $IMAGE_NAME:$TAG ${{ steps.login-ecr.outputs.registry }}/${{ secrets.ECR_REPO_NAME }}:$TAG
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ secrets.ECR_REPO_NAME }}:$TAG
+      - name: Update Kubeconfig and deploy
+        run: |
+          aws eks update-kubeconfig --name ${{ secrets.EKS_CLUSTER_NAME }} --region ${{ secrets.AWS_REGION }}
+          kubectl apply -f k8s/sample-app/deployment.yaml
+          kubectl apply -f k8s/sample-app/service.yaml
